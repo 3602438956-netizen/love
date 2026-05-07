@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>🍽️ 美食时光</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #ffecd2, #fcb69f);
+    min-height: 100vh;
+}
+a.back {
+    position: fixed;
+    top: 20px; left: 20px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    color: #8b4513;
+    text-decoration: none;
+    border-radius: 25px;
+    font-size: 14px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    z-index: 100;
+    transition: transform 0.3s;
+    cursor: pointer;
+    border: none;
+}
+a.back:hover { transform: translateY(-3px); }
+.container { max-width: 1100px; margin: 0 auto; padding: 100px 20px 40px; }
+h1 { text-align: center; font-size: 36px; color: #8b4513; margin-bottom: 40px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+.card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    transition: all 0.4s;
+    animation: fadeIn 0.8s ease backwards;
+}
+.card:nth-child(1){animation-delay:0.1s}
+.card:nth-child(2){animation-delay:0.2s}
+.card:nth-child(3){animation-delay:0.3s}
+@keyframes fadeIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
+.card img { width: 100%; height: 280px; object-fit: cover; transition: transform 0.5s; }
+.card:hover img { transform: scale(1.1); }
+.card .info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 25px;
+    background: linear-gradient(transparent, rgba(139,69,19,0.8));
+    color: #fff;
+    text-align: center;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.card:hover .info { opacity: 1; }
+.card { position: relative; }
+.sparkles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+.sparkle {
+    position: fixed;
+    font-size: 20px;
+    animation: fall 5s linear forwards;
+}
+@keyframes fall {
+    0% { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+/* 简单过场动画 */
+.page-transition {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(13,13,26,0.95);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.4s ease;
+}
+.page-transition.active {
+    opacity: 1;
+    visibility: visible;
+}
+.page-transition h2 { color: #ff6b9d; font-size: 28px; }
+.page-transition p { color: rgba(255,255,255,0.6); margin-top: 10px; }
+
+/* 照片放大查看 */
+.lightbox {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.lightbox.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 0 50px rgba(255,107,157,0.3);
+    animation: zoomIn 0.3s ease;
+}
+@keyframes zoomIn { from { transform: scale(0.8); } to { transform: scale(1); } }
+.lightbox .close-btn {
+    position: absolute;
+    top: 20px; right: 30px;
+    font-size: 40px;
+    color: #fff;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="sparkles" id="s"></div>
+<div class="page-transition" id="pageTransition">
+    <h2>正在返回首页</h2>
+    <p>回到我们的1000天</p>
+</div>
+<!-- 照片放大查看 -->
+<div class="lightbox" id="lightbox">
+    <span class="close-btn" id="lightboxClose">×</span>
+    <img src="" alt="" id="lightboxImg">
+</div>
+<a href="index.html" class="back transition-back">← 返回首页</a>
+<div class="container">
+    <h1>🍽️ 带宝贝吃大餐 🍽️</h1>
+    <div class="gallery">
+        <div class="card"><img src="带宝贝吃大餐.jpg" alt=""><div class="info">🥂 甜蜜的美食时光</div></div>
+        <div class="card"><img src="带宝贝吃大餐 (2).jpg" alt=""><div class="info">🍜 一起享受美食</div></div>
+        <div class="card"><img src="带宝贝吃大餐 (3).jpg" alt=""><div class="info">🍰 幸福的每一餐</div></div>
+    </div>
+</div>
+<script>
+const s = document.getElementById('s');
+const emojis = ['✨','⭐','💫','🌟','💖','🎉'];
+
+// 创建表情包
+function createSparkle() {
+    const sp = document.createElement('span');
+    sp.className = 'sparkle';
+    sp.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    sp.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+    sp.style.fontSize = (15 + Math.random() * 15) + 'px';
+    s.appendChild(sp);
+}
+
+// 每隔一段时间创建新的表情包
+setInterval(createSparkle, 600);
+
+// 初始创建一些表情包
+for (let i = 0; i < 5; i++) {
+    setTimeout(createSparkle, i * 150);
+}
+</script>
+
+<!-- 返回首页过渡动画 -->
+<script>
+const transition = document.getElementById('pageTransition');
+document.querySelector('.transition-back').addEventListener('click', (e) => {
+    e.preventDefault();
+    transition.classList.add('active');
+    setTimeout(() => { window.location.href = 'index.html'; }, 500);
+});
+
+// 照片点击放大
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxClose = document.getElementById('lightboxClose');
+
+document.querySelectorAll('.card img').forEach(img => {
+    img.style.cursor = 'pointer';
+    img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('active');
+    });
+});
+
+lightbox.addEventListener('click', () => lightbox.classList.remove('active'));
+lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
+</script>
+</body>
+</html>

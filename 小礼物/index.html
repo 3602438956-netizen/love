@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 我们的1000天</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Microsoft YaHei', sans-serif;
+    background: #0d0d1a;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+canvas { position: fixed; top: 0; left: 0; z-index: 0; }
+.main {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+.glow {
+    font-size: 14px;
+    letter-spacing: 8px;
+    color: #ff6b9d;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px #ff6b9d;
+}
+.number {
+    font-size: 120px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #ff6b9d, #c850c0, #ffd700, #ff6b9d);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 3s linear infinite;
+    filter: drop-shadow(0 0 40px rgba(255,107,157,0.5));
+    position: relative;
+    min-width: 200px;
+    text-align: center;
+}
+.number::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 70px;
+    background: #ff6b9d;
+    border-radius: 2px;
+    animation: cursorBlink 0.6s ease-in-out infinite;
+    box-shadow: 0 0 10px #ff6b9d;
+}
+@keyframes cursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+@keyframes shine {
+    0% { background-position: 0% center; }
+    100% { background-position: 300% center; }
+}
+.subtitle {
+    font-size: 28px;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 20px;
+    margin-top: 10px;
+}
+.hearts {
+    font-size: 30px;
+    margin: 30px 0;
+    display: flex;
+    gap: 10px;
+}
+.hearts span {
+    animation: bounce 1.5s ease-in-out infinite, breathe 2s ease-in-out infinite;
+}
+.hearts span:nth-child(2) { animation-delay: 0.2s, 0.3s; }
+.hearts span:nth-child(3) { animation-delay: 0.4s, 0.6s; }
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+@keyframes breathe {
+    0%, 100% { 
+        filter: brightness(1);
+        transform: scale(1);
+    }
+    50% { 
+        filter: brightness(1.3);
+        transform: scale(1.1);
+    }
+}
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 30px;
+    padding: 40px;
+    max-width: 500px;
+    margin: 30px 0;
+    text-align: center;
+}
+.card-icon { font-size: 50px; margin-bottom: 15px; }
+.card h3 { color: #ff6b9d; font-size: 24px; margin-bottom: 20px; }
+.card p { color: rgba(255,255,255,0.9); line-height: 2; font-size: 16px; }
+.card p strong { color: #ffd700; }
+.section { margin-top: 20px; font-size: 12px; letter-spacing: 5px; color: rgba(255,255,255,0.5); }
+.btns { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 30px; }
+.btns a {
+    padding: 18px 45px;
+    border-radius: 50px;
+    text-decoration: none;
+    color: #fff;
+    font-size: 16px;
+    transition: all 0.3s;
+    border: none;
+    min-width: 180px;
+    text-align: center;
+    /* 初始状态 */
+    opacity: 0;
+    transform: translateY(60px);
+}
+.btns a.slide-in {
+    animation: slideInBtn 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+@keyframes slideInBtn {
+    0% {
+        opacity: 0;
+        transform: translateY(60px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.btns a.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+.btns a:hover { transform: translateY(-5px) scale(1.05); }
+.f1 { background: linear-gradient(135deg, #ff7e5f, #feb47b); box-shadow: 0 10px 30px rgba(255,126,95,0.4); }
+.f2 { background: linear-gradient(135deg, #2193b0, #6dd5ed); box-shadow: 0 10px 30px rgba(33,147,176,0.4); }
+.f3 { background: linear-gradient(135deg, #ee9ca7, #ffdde1); color: #c2185b; box-shadow: 0 10px 30px rgba(238,156,167,0.4); }
+.f4 { background: linear-gradient(135deg, #ec008c, #fc6767); box-shadow: 0 10px 30px rgba(236,0,140,0.4); }
+.f5 { background: linear-gradient(135deg, #667eea, #764ba2); box-shadow: 0 10px 30px rgba(102,126,234,0.4); }
+.f6 { background: linear-gradient(135deg, #f093fb, #f5576c); box-shadow: 0 10px 30px rgba(245,87,108,0.4); }
+.footer { margin-top: 50px; color: rgba(255,255,255,0.4); font-size: 14px; }
+.footer span { color: #ff6b9d; animation: pulse 1s infinite; display: inline-block; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+.tip { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.3); font-size: 12px; animation: fade 2s infinite; }
+@keyframes fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.8; } }
+
+/* 音乐播放器 */
+.music-toggle {
+    position: fixed;
+    top: 20px; right: 20px;
+    width: 50px; height: 50px;
+    background: linear-gradient(135deg, #ff6b9d, #c850c0);
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(255,107,157,0.4);
+    z-index: 1000;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.music-toggle:hover {
+    transform: scale(1.1);
+}
+.music-toggle.playing {
+    animation: musicPulse 1s infinite;
+}
+@keyframes musicPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,107,157,0.5); }
+    50% { box-shadow: 0 0 0 15px rgba(255,107,157,0); }
+}
+.music-bars {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 16px;
+}
+.music-bars span {
+    width: 3px;
+    background: #fff;
+    border-radius: 2px;
+}
+.music-bars span:nth-child(1) { height: 6px; animation: bar 0.5s ease-in-out infinite alternate; }
+.music-bars span:nth-child(2) { height: 12px; animation: bar 0.5s ease-in-out 0.1s infinite alternate; }
+.music-bars span:nth-child(3) { height: 8px; animation: bar 0.5s ease-in-out 0.2s infinite alternate; }
+.music-bars span:nth-child(4) { height: 14px; animation: bar 0.5s ease-in-out 0.3s infinite alternate; }
+@keyframes bar {
+    0% { height: 4px; }
+    100% { height: 16px; }
+}
+.music-bars.paused span { animation: none !important; height: 6px !important; }
+
+/* 简单过场动画 */
+.page-transition {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(13,13,26,0.95);
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.4s ease;
+}
+.page-transition.active {
+    opacity: 1;
+    visibility: visible;
+}
+.page-transition h2 {
+    color: #ff6b9d;
+    font-size: 28px;
+}
+.page-transition p {
+    color: rgba(255,255,255,0.6);
+    margin-top: 10px;
+}
+
+/* 弹幕样式 */    cursor: pointer;
+    transition: all 0.3s;
+}
+.secret-close:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255,107,157,0.4);
+}
+
+/* 弹幕样式 - 优雅简洁 */
+.danmu {
+    position: fixed;
+    white-space: nowrap;
+    font-size: 20px;
+    font-weight: 500;
+    z-index: 999;
+    pointer-events: none;
+    padding: 12px 32px;
+    border-radius: 50px;
+    letter-spacing: 3px;
+    animation: danmuFloat linear forwards;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    box-shadow: 
+        0 4px 30px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+@keyframes danmuFloat {
+    0% {
+        left: 100%;
+        opacity: 0;
+        transform: translateY(0) scale(0.9);
+    }
+    5% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    10% {
+        transform: translateY(0) scale(1.02);
+    }
+    15% {
+        transform: translateY(0) scale(1);
+    }
+    85% {
+        opacity: 0.8;
+    }
+    100% {
+        left: -350px;
+        opacity: 0;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* 分享按钮 */
+.share-btn {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    z-index: 1000;
+    box-shadow: 0 5px 20px rgba(37,211,102,0.4);
+    transition: all 0.3s;
+}
+.share-btn:hover {
+    transform: scale(1.1);
+}
+.gallery-btn {
+    position: fixed;
+    bottom: 80px;
+    left: 20px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    z-index: 1000;
+    box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+    transition: all 0.3s;
+}
+.gallery-btn:hover {
+    transform: scale(1.1);
+}
+.share-modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+.share-modal.active {
+    display: flex;
+}
+.share-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    padding: 40px;
+    border-radius: 30px;
+    text-align: center;
+    color: #fff;
+    max-width: 400px;
+    animation: popIn 0.5s ease;
+}
+.share-card h3 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #ff6b9d;
+}
+.share-card p {
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+.share-btns {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.share-btns button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.3s;
+}
+.share-btns button:hover {
+    transform: scale(1.05);
+}
+.btn-wechat { background: #07c160; color: #fff; }
+.btn-copy { background: #667eea; color: #fff; }
+.btn-close-share {
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.6);
+    padding: 10px 30px;
+}
+
+/* 音乐可视化 */
+.music-visualizer {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 60px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.music-visualizer.active {
+    opacity: 1;
+}
+.visualizer-bar {
+    width: 6px;
+    background: linear-gradient(to top, #ff6b9d, #ffd700);
+    border-radius: 3px;
+    transition: height 0.1s ease;
+}
+</style>
+</head>
+<body>
+<audio id="bgMusic" loop>
+    <source src="Taylor Swift - Love Story.mp3" type="audio/mpeg">
+</audio>
+<button class="music-toggle" id="musicBtn" title="播放音乐">
+    <div class="music-bars paused" id="musicBars">
+        <span></span><span></span><span></span><span></span>
+    </div>
+</button>
+
+<!-- 简单过场动画 -->
+<div class="page-transition" id="pageTransition">
+    <h2 id="transitionTitle">正在前往...</h2>
+    <p id="transitionSubtitle"></p>
+</div>
+
+<!-- 弹幕容器 -->
+<div id="danmuContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden;"></div>
+
+<!-- 分享按钮 -->
+<button class="share-btn" onclick="openShare()" title="分享给TA">💝</button>
+
+<!-- 音乐可视化 -->
+<div class="music-visualizer" id="musicVisualizer">
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+    <div class="visualizer-bar" style="height:10px"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-modal" id="shareModal">
+    <div class="share-card">
+        <h3>💕 分享这份爱意</h3>
+        <p>把我们1000天的美好回忆<br>分享给最爱的人</p>
+        <div class="share-btns">
+            <button class="btn-wechat" onclick="shareToWechat()">💬 微信分享</button>
+            <button class="btn-copy" onclick="copyLink()">📋 复制链接</button>
+        </div>
+        <button class="btn-close-share" onclick="closeShare()">关闭</button>
+    </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<div class="main">
+    <div class="glow">Together Forever</div>
+    <div class="number" id="numberDisplay"></div>
+    <div class="subtitle">甜蜜时光</div>
+    <div class="hearts"><span>💖</span><span>💕</span><span>💖</span></div>
+    
+    <div class="card">
+        <div class="card-icon">💌</div>
+        <h3>致我最爱的人</h3>
+        <p>
+            遇见你是生命中最美的意外<br>
+            感谢这 <strong>1000</strong> 个日夜有你陪伴<br>
+            每一次旅行、每一顿美食<br>
+            都是我们爱情最珍贵的见证<br>
+            💕 Forever & Always 💕
+        </p>
+    </div>
+    
+    <div class="section">✨ 回忆相册 ✨</div>
+    <div class="btns">
+        <a href="food.html" class="f1 transition-btn" data-title="美食时光" data-subtitle="一起享受甜蜜美食" style="animation-delay: 0.1s">🍽️ 美食时光</a>
+        <a href="changlong.html" class="f2 transition-btn" data-title="长隆之旅" data-subtitle="欢乐的游玩时光" style="animation-delay: 0.2s">🎢 长隆之旅</a>
+        <a href="anniversary.html" class="f3 transition-btn" data-title="纪念日" data-subtitle="记录我们的重要时刻" style="animation-delay: 0.3s">💝 纪念日</a>
+        <a href="love.html" class="f4 transition-btn" data-title="爱的表达" data-subtitle="每一刻都充满爱" style="animation-delay: 0.4s">💖 爱的表达</a>
+        <a href="calculator.html" class="f5 transition-btn" data-title="爱情计时" data-subtitle="记录相爱的每一秒" style="animation-delay: 0.5s">💕 爱情计时</a>
+        <a href="wishlist.html" class="f6 transition-btn" data-title="愿望清单" data-subtitle="一起实现爱的愿望" style="animation-delay: 0.6s">🌟 愿望清单</a>
+    </div>
+    
+    <div class="footer">Made with <span>♥</span></div>
+</div>
+<div class="tip">✨ 点击屏幕放烟花 ✨</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+
+const colors = ['#ff6b9d','#ffd700','#ff69b4','#fff','#ff7e5f','#c850c0','#00ffff','#ff00ff'];
+
+// 点击发射烟花
+document.addEventListener('click', e => {
+    const x = e.clientX, y = e.clientY;
+    // 避开按钮
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+    
+    // 点击位置直接绽放
+    explode(x, y);
+});
+
+// 创建爆炸烟花
+function explode(x, y) {
+    // 主烟花环
+    for(let i=0;i<40;i++){
+        const angle = (Math.PI * 2 / 40) * i;
+        const speed = Math.random() * 4 + 2;
+        particles.push({
+            type: 'spark',
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            maxLife: 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: Math.random() * 3 + 2,
+            gravity: 0.04
+        });
+    }
+    
+    // 内圈小粒子
+    for(let i=0;i<20;i++){
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3 + 1;
+        particles.push({
+            type: 'spark',
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2,
+            life: 0.8,
+            maxLife: 0.8,
+            color: '#fff',
+            size: Math.random() * 2 + 1,
+            gravity: 0.06
+        });
+    }
+}
+
+// 自动烟花
+function autoFirework() {
+    if (Math.random() > 0.96) {
+        const x = Math.random() * canvas.width;
+        const rocket = {
+            type: 'rocket',
+            x: x,
+            y: canvas.height,
+            vy: -(Math.random() * 5 + 10),
+            exploded: false,
+            delay: 0
+        };
+        particles.push(rocket);
+    }
+}
+
+setInterval(autoFirework, 300);
+
+function draw(){
+    // 渐隐背景
+    ctx.fillStyle = 'rgba(13,13,26,0.12)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    
+    const newParticles = [];
+    
+    particles.forEach(p => {
+        if (p.type === 'rocket') {
+            if (p.delay > 0) {
+                p.delay--;
+                newParticles.push(p);
+            } else {
+                p.y += p.vy;
+
+                // 绘制发射线
+                ctx.strokeStyle = '#ffd700';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(p.x, canvas.height);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+
+                // 头部火花
+                ctx.fillStyle = '#fff';
+                ctx.shadowColor = '#ff6b9d';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // 到达目标或速度太慢时爆炸
+                if (p.vy > -3 || p.y < 120) {
+                    explode(p.x, p.y);
+                } else {
+                    newParticles.push(p);
+                }
+            }
+        } else if (p.type === 'spark') {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.98;
+            p.life -= 0.018;
+
+            if (p.life > 0) {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * (0.3 + p.life * 0.7), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+                newParticles.push(p);
+            }
+        }
+    });
+    
+    particles = newParticles;
+    requestAnimationFrame(draw);
+}
+
+draw();
+
+// 华丽星空背景
+function createStarfield() {
+    const starsContainer = document.createElement('div');
+    starsContainer.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden;';
+    document.body.insertBefore(starsContainer, document.body.firstChild);
+    
+    // 大星星
+    for(let i=0;i<30;i++){
+        const star = document.createElement('div');
+        const size = Math.random() * 2 + 1;
+        star.style.cssText = `
+            position:absolute;
+            width:${size}px;
+            height:${size}px;
+            background:radial-gradient(circle, #fff 0%, transparent 70%);
+            border-radius:50%;
+            left:${Math.random()*100}%;
+            top:${Math.random()*100}%;
+            animation:starTwinkle ${Math.random()*3+1}s ease-in-out infinite;
+            animation-delay:${Math.random()*2}s;
+            box-shadow:0 0 ${size*2}px rgba(255,255,255,0.5);
+        `;
+        starsContainer.appendChild(star);
+    }
+    
+    // 彩色星星
+    const starColors = ['#ff6b9d', '#ffd700', '#00ffff', '#ff69b4'];
+    for(let i=0;i<10;i++){
+        const star = document.createElement('div');
+        const color = starColors[Math.floor(Math.random() * starColors.length)];
+        const size = Math.random() * 3 + 2;
+        star.style.cssText = `
+            position:absolute;
+            width:${size}px;
+            height:${size}px;
+            background:${color};
+            border-radius:50%;
+            left:${Math.random()*100}%;
+            top:${Math.random()*100}%;
+            animation:colorStar ${Math.random()*4+2}s ease-in-out infinite;
+            animation-delay:${Math.random()*2}s;
+            box-shadow:0 0 ${size*2}px ${color};
+        `;
+        starsContainer.appendChild(star);
+    }
+    
+    // 流星 - 从左上往右下划过
+    for(let i=0;i<3;i++){
+        const meteor = document.createElement('div');
+        meteor.style.cssText = `
+            position:absolute;
+            width:80px;
+            height:2px;
+            background:linear-gradient(90deg, transparent, rgba(255,255,255,0.8), #fff);
+            border-radius:50%;
+            left:${-10 + i * 5}%;
+            top:${5 + i * 15}%;
+            animation:meteorFall ${4 + i * 2}s linear infinite;
+            animation-delay:${i * 3}s;
+            transform:rotate(35deg);
+        `;
+        starsContainer.appendChild(meteor);
+    }
+    
+    // 添加动画样式
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        @keyframes colorStar {
+            0%, 100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+        @keyframes meteorFall {
+            0% { transform: rotate(35deg) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: rotate(35deg) translateX(120vw); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+}
+createStarfield();
+
+// 音乐控制
+const music = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+const musicBars = document.getElementById('musicBars');
+const musicVisualizer = document.getElementById('musicVisualizer');
+let isPlaying = false;
+
+// 创建音频上下文用于可视化
+let audioContext, analyser, dataArray;
+
+musicBtn.addEventListener('click', () => {
+    if(isPlaying) {
+        music.pause();
+        musicBars.classList.add('paused');
+        musicBtn.classList.remove('playing');
+        musicVisualizer.classList.remove('active');
+    } else {
+        // 首次播放时初始化音频分析器
+        if (!audioContext) {
+            initAudioAnalyser();
+        }
+        music.play().catch(() => {});
+        musicBars.classList.remove('paused');
+        musicBtn.classList.add('playing');
+        musicVisualizer.classList.add('active');
+        startVisualization();
+    }
+    isPlaying = !isPlaying;
+});
+
+function initAudioAnalyser() {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 64;
+    dataArray = new Uint8Array(analyser.frequencyBinCount);
+    
+    const source = audioContext.createMediaElementSource(music);
+    source.connect(analyser);
+    analyser.connect(audioContext.destination);
+}
+
+function startVisualization() {
+    if (!analyser) return;
+    
+    const bars = document.querySelectorAll('.visualizer-bar');
+    
+    function updateBars() {
+        if (!isPlaying) return;
+        
+        analyser.getByteFrequencyData(dataArray);
+        
+        bars.forEach((bar, i) => {
+            const value = dataArray[i] || 0;
+            const height = Math.max(8, (value / 255) * 50);
+            bar.style.height = height + 'px';
+        });
+        
+        requestAnimationFrame(updateBars);
+    }
+    
+    updateBars();
+}
+
+// 简单过场动画
+const transition = document.getElementById('pageTransition');
+const transitionTitle = document.getElementById('transitionTitle');
+const transitionSubtitle = document.getElementById('transitionSubtitle');
+
+document.querySelectorAll('.transition-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const title = btn.getAttribute('data-title');
+        const subtitle = btn.getAttribute('data-subtitle');
+        const href = btn.getAttribute('href');
+        
+        transitionTitle.textContent = title;
+        transitionSubtitle.textContent = subtitle;
+        transition.classList.add('active');
+        
+        setTimeout(() => {
+            window.location.href = href;
+        }, 500);
+    });
+});
+
+// ========== 情话弹幕 ==========
+const danmuMessages = [
+    "大脚本和小脚本的幸福故事",
+    "超喜欢你，没有之一",
+    "遇见你是最美的意外",
+    "和你在一起每一天都是甜的",
+    "爱你一万年都不够",
+    "愿我们永远不分离",
+    "你是我的唯一",
+    "余生请多指教",
+    "有你在身边最幸福",
+    "只想和你在一起",
+    "你是我的全世界",
+    "我们的爱无与伦比",
+    "最浪漫的事就是和你一起慢慢变老",
+    "有你真好"
+];
+
+let lastDanmuIndex = -1;
+
+// 获取不重复的弹幕
+function getRandomDanmu() {
+    let index;
+    do {
+        index = Math.floor(Math.random() * danmuMessages.length);
+    } while (index === lastDanmuIndex && danmuMessages.length > 1);
+    lastDanmuIndex = index;
+    return danmuMessages[index];
+}
+
+// 创建弹幕
+function createDanmu(text) {
+    const container = document.getElementById('danmuContainer');
+    const danmu = document.createElement('div');
+    danmu.className = 'danmu';
+    danmu.textContent = text;
+    
+    // 随机垂直位置
+    const top = Math.random() * 65 + 18;
+    danmu.style.top = top + '%';
+    
+    // 柔和的随机透明度
+    const opacity = 0.7 + Math.random() * 0.3;
+    danmu.style.opacity = opacity;
+    
+    // 动画时长
+    const duration = Math.random() * 3 + 10;
+    danmu.style.animationDuration = duration + 's';
+    
+    container.appendChild(danmu);
+    
+    // 动画结束后删除
+    setTimeout(() => {
+        danmu.remove();
+    }, duration * 1000);
+}
+
+// 页面加载后开始发送弹幕
+setTimeout(() => {
+    createDanmu(getRandomDanmu());
+    
+    // 每隔25-40秒发一条
+    setInterval(() => {
+        createDanmu(getRandomDanmu());
+    }, Math.random() * 15000 + 25000);
+}, 4000);
+
+// 点击发射弹幕（冷却5秒）
+let danmuCooldown = false;
+document.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && !danmuCooldown) {
+        createDanmu(getRandomDanmu());
+        danmuCooldown = true;
+        setTimeout(() => {
+            danmuCooldown = false;
+        }, 5000);
+    }
+});
+
+// ========== 分享功能 ==========
+function openShare() {
+    document.getElementById('shareModal').classList.add('active');
+}
+
+function closeShare() {
+    document.getElementById('shareModal').classList.remove('active');
+}
+
+function shareToWechat() {
+    alert('💡 提示：在浏览器中点击右上角「···」菜单，选择「分享到微信」或「发送给朋友」');
+}
+
+function copyLink() {
+    const link = window.location.href;
+    navigator.clipboard.writeText(link).then(() => {
+        alert('✅ 链接已复制到剪贴板！\n快去分享给TA吧 💕');
+    }).catch(() => {
+        alert('复制失败，请手动复制链接：\n' + link);
+    });
+}
+
+// 点击弹窗外部关闭
+document.getElementById('shareModal').addEventListener('click', (e) => {
+    if (e.target.id === 'shareModal') closeShare();
+});
+
+// ========== 滚动动画 ==========
+// 使用Intersection Observer检测按钮进入视口
+const observerOptions = {
+    root: null,
+    rootMargin: '0px 0px -50px 0px',
+    threshold: 0
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting && !entry.target.classList.contains('visible')) {
+            // 添加滑动动画类
+            entry.target.classList.add('slide-in');
+            // 动画结束后添加visible类保持显示
+            setTimeout(() => {
+                entry.target.classList.remove('slide-in');
+                entry.target.classList.add('visible');
+            }, 800);
+        }
+    });
+}, observerOptions);
+
+// 观察所有按钮
+document.querySelectorAll('.btns a').forEach(btn => {
+    observer.observe(btn);
+});
+
+// ========== 打字机效果 ==========
+const targetNumber = '1000';
+const numberDisplay = document.getElementById('numberDisplay');
+let currentIndex = 0;
+
+// 打字间隔（毫秒）
+const baseSpeed = 120;
+
+function typeWriter() {
+    if (currentIndex < targetNumber.length) {
+        numberDisplay.textContent += targetNumber.charAt(currentIndex);
+        currentIndex++;
+
+        // 随机间隔，模拟更自然的打字节奏
+        const randomDelay = baseSpeed + Math.random() * 60 - 30;
+        setTimeout(typeWriter, randomDelay);
+    }
+}
+
+// 页面加载后启动打字机
+setTimeout(typeWriter, 800);
+</script>
+</body>
+</html>
